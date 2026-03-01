@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquivos de Jogadores | SAO</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-blue: #00e5ff; 
+            --neon-blue-glow: rgba(0, 229, 255, 0.4);
+            --danger-red: #ff003c; 
+            --bg-dark: #050914;
+            --surface-glass: rgba(10, 15, 30, 0.7); 
+            --text-main: #e0e6ed; 
+            --text-muted: #8b9bb4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Rajdhani', sans-serif; 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            overflow-x: hidden; 
+            line-height: 1.6; 
+        }
+
+        h1, h2, h3, .brand { font-family: 'Orbitron', sans-serif; }
+
+        /* =========================================
+           NAVEGAÇÃO SUPERIOR
+           ========================================= */
+        header { 
+            position: fixed; top: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; 
+            padding: 20px 5%; background: rgba(5, 9, 20, 0.8); backdrop-filter: blur(12px); 
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1); z-index: 1000; 
+        }
+        
+        .brand { font-size: 1.5rem; color: #fff; letter-spacing: 2px; }
+        .brand span { color: var(--neon-blue); }
+        
+        .btn-back { 
+            color: var(--neon-blue); text-decoration: none; font-size: 1.1rem; text-transform: uppercase; 
+            border: 1px solid var(--neon-blue); padding: 8px 20px; border-radius: 4px; transition: 0.3s; cursor: pointer;
+        }
+        
+        .btn-back:hover { 
+            background: var(--neon-blue); color: var(--bg-dark); box-shadow: 0 0 15px var(--neon-blue); 
+        }
+
+        /* =========================================
+           HERO - VÍDEO DE AINCRAD
+           ========================================= */
+        .hero-aincrad {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden; /* Mantém o vídeo contido na secção */
+        }
+
+        .video-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Preenche o ecrã inteiro sem distorcer */
+            z-index: -2;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Camada escura para dar contraste ao texto neon */
+            background: linear-gradient(to bottom, rgba(5, 9, 20, 0.5), var(--bg-dark));
+            z-index: -1;
+        }
+
+        .hero-aincrad h1, 
+        .hero-aincrad p, 
+        .scroll-down {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-aincrad h1 { 
+            font-size: 5rem; text-transform: uppercase; letter-spacing: 10px; 
+            text-shadow: 0 0 20px var(--neon-blue), 0 0 40px var(--neon-blue); margin-bottom: 20px; 
+        }
+        
+        .hero-aincrad p { 
+            font-size: 1.5rem; color: #fff; max-width: 800px; text-shadow: 0 2px 5px #000; 
+        }
+
+        .scroll-down { 
+            position: absolute; bottom: 40px; color: #fff; font-size: 1.2rem; 
+            text-transform: uppercase; letter-spacing: 3px; animation: bounce 2s infinite; 
+        }
+        
+        @keyframes bounce { 
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 
+            40% { transform: translateY(-20px); } 
+            60% { transform: translateY(-10px); } 
+        }
+
+        /* =========================================
+           SECÇÃO DE LORE (PERSONAGENS)
+           ========================================= */
+        .lore-section { padding: 100px 5%; max-width: 1400px; margin: 0 auto; padding-bottom: 200px; }
+        
+        .character-panel { 
+            display: flex; align-items: center; gap: 50px; margin-bottom: 100px; 
+            background: var(--surface-glass); border: 1px solid rgba(255, 255, 255, 0.05); 
+            border-radius: 12px; padding: 40px; backdrop-filter: blur(15px); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: border-color 0.3s ease, box-shadow 0.3s ease; 
+        }
+        
+        .panel-kirito:hover { border-color: rgba(0, 229, 255, 0.5); box-shadow: 0 10px 40px rgba(0, 229, 255, 0.1); }
+        .panel-asuna:hover { border-color: rgba(255, 51, 102, 0.5); box-shadow: 0 10px 40px rgba(255, 51, 102, 0.1); }
+        
+        .character-panel.reverse { flex-direction: row-reverse; }
+
+        .char-img-container { flex: 0 0 400px; height: 500px; border-radius: 8px; overflow: hidden; position: relative; }
+        .char-img-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .character-panel:hover .char-img-container img { transform: scale(1.05); }
+        .char-img-container::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); pointer-events: none; }
+
+        .char-content { flex: 1; }
+        .char-name { font-size: 3.5rem; margin-bottom: 5px; line-height: 1; }
+        .panel-kirito .char-name { color: var(--neon-blue); text-shadow: 0 0 10px rgba(0, 229, 255, 0.3); }
+        .panel-asuna .char-name { color: #ff3366; text-shadow: 0 0 10px rgba(255, 51, 102, 0.3); }
+        
+        .char-title { 
+            display: inline-block; font-family: 'Orbitron', sans-serif; font-size: 1.1rem; color: #fff; 
+            background: rgba(255, 255, 255, 0.1); padding: 5px 15px; border-radius: 4px; margin-bottom: 30px; letter-spacing: 2px; 
+        }
+        
+        .char-story { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px; text-align: justify; }
+
+        .char-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: rgba(0, 0, 0, 0.4); padding: 20px; border-radius: 8px; border-left: 3px solid; }
+        .panel-kirito .char-meta { border-color: var(--neon-blue); }
+        .panel-asuna .char-meta { border-color: #ff3366; }
+        
+        .meta-item span { display: block; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #fff; margin-bottom: 5px; opacity: 0.7; }
+        .meta-item strong { font-size: 1.2rem; color: var(--text-main); }
+
+        @media (max-width: 900px) {
+            .character-panel, .character-panel.reverse { flex-direction: column; padding: 20px; }
+            .char-img-container { flex: none; width: 100%; height: 400px; }
+            .hero-aincrad h1 { font-size: 3rem; }
+            .char-meta { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">SAO<span>_</span>OS</div>
+        <a href="index.html" class="btn-back">Retornar ao Hub</a>
+    </header>
+
+    <section class="hero-aincrad">
+        <video class="video-background" autoplay loop muted playsinline>
+            <source src="img/video-aincrad.mp4" type="video/mp4">
+        </video>
+        
+        <div class="hero-overlay"></div>
+
+        <h1 class="reveal-title">Arquivos de Aincrad</h1>
+        <p class="reveal-text">Abaixo estão os registos extraídos diretamente do servidor principal.</p>
+        <div class="scroll-down">Descer ↓</div>
+    </section>
+
+    <section class="lore-section">
+        
+        <article class="character-panel panel-kirito">
+            <div class="char-img-container">
+                <img src="img/kirito.jpg" alt="Kirito">
+            </div>
+            <div class="char-content">
+                <h2 class="char-name">Kirigaya Kazuto</h2>
+                <div class="char-title">O Espadachim Negro (Kirito)</div>
+                <p class="char-story">
+                    Um dos mil Beta Testers selecionados antes do lançamento oficial de Sword Art Online. Após perceber que o botão de logout havia desaparecido e ouvir o anúncio letal de Kayaba Akihiko, Kirito tomou a difícil decisão de jogar como um "Solo Player". 
+                    <br><br>
+                    Carregando o fardo de ser rotulado como um "Beater", ele atua nas sombras para absorver o ódio dos jogadores comuns. Sua velocidade de reação o tornou o único detentor da Skill Única "Dual Blades".
+                </p>
+                <div class="char-meta">
+                    <div class="meta-item"><span>Status Atual</span><strong>Vivo (Linha de Frente)</strong></div>
+                    <div class="meta-item"><span>Arma Principal</span><strong>Elucidator</strong></div>
+                    <div class="meta-item"><span>Skill Exclusiva</span><strong>Dual Blades (Duas Espadas)</strong></div>
+                    <div class="meta-item"><span>Nível Desconhecido</span><strong>Estimado: 90+</strong></div>
+                </div>
+            </div>
+        </article>
+
+        <article class="character-panel panel-asuna reverse">
+            <div class="char-img-container">
+                <img src="img/asuna.jpg" alt="Asuna">
+            </div>
+            <div class="char-content">
+                <h2 class="char-name">Yuuki Asuna</h2>
+                <div class="char-title">The Flash (Asuna)</div>
+                <p class="char-story">
+                    Diferente da maioria dos jogadores, Asuna não tinha experiência prévia com MMOs. Ela entrou no jogo por acidente usando o NerveGear de seu irmão. No início, aterrorizada e fechada em pousadas, ela decidiu que preferia lutar até o fim a apodrecer no primeiro andar.
+                    <br><br>
+                    Sua determinação a levou a desenvolver uma velocidade de ataque com floretes que desafia os limites do sistema, rendendo-lhe o apelido de "The Flash". Atualmente, ela é a subcomandante da guilda "Knights of the Blood" (KoB).
+                </p>
+                <div class="char-meta">
+                    <div class="meta-item"><span>Status Atual</span><strong>Viva (Linha de Frente)</strong></div>
+                    <div class="meta-item"><span>Arma Principal</span><strong>Lambent Light</strong></div>
+                    <div class="meta-item"><span>Especialidade</span><strong>Ataques Perfurantes Rápidos</strong></div>
+                    <div class="meta-item"><span>Guilda</span><strong>Knights of the Blood (Sub-Líder)</strong></div>
+                </div>
+            </div>
+        </article>
+
+    </section>
+
+    <script src="https://unpkg.com/scrollreveal"></script>
+    
+    <script>
+        // =========================================
+        // ANIMAÇÕES DE SCROLL
+        // =========================================
+        const sr = ScrollReveal({ 
+            distance: '60px', 
+            duration: 1500, 
+            easing: 'cubic-bezier(0.25, 1, 0.5, 1)', 
+            reset: false 
+        });
+        
+        sr.reveal('.reveal-title', { delay: 200, origin: 'top' });
+        sr.reveal('.reveal-text', { delay: 400, origin: 'bottom' });
+        sr.reveal('.scroll-down', { delay: 600, origin: 'bottom' });
+        sr.reveal('.panel-kirito', { delay: 200, origin: 'left', viewFactor: 0.2 });
+        sr.reveal('.panel-asuna', { delay: 300, origin: 'right', viewFactor: 0.2 });
+
+        // =========================================
+        // SISTEMA DE ÁUDIO NERVEGEAR (UI Sounds)
+        // =========================================
+        const hoverSound = new Audio('https://www.soundjay.com/buttons/sounds/button-09.mp3');
+        hoverSound.volume = 0.15;
+        
+        const clickSound = new Audio('https://www.soundjay.com/buttons/sounds/button-03.mp3');
+        clickSound.volume = 0.4;
+
+        const interactiveElements = document.querySelectorAll('.btn-back');
+        
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => { 
+                hoverSound.currentTime = 0; 
+                hoverSound.play().catch(e => {}); 
+            });
+            el.addEventListener('click', () => { 
+                clickSound.currentTime = 0; 
+                clickSound.play().catch(e => {}); 
+            });
+        });
+    </script>
+</body>
+</html>

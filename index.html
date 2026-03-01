@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sword Art Online | Aincrad Interface</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           VARIÁVEIS DE SISTEMA
+           ========================================= */
+        :root {
+            --neon-blue: #00e5ff;
+            --neon-blue-glow: rgba(0, 229, 255, 0.4);
+            --danger-red: #ff003c;
+            --danger-dark: #3a000b;
+            --gold-rank: #ffd700;
+            --bg-dark: #050914;
+            --surface-glass: rgba(10, 15, 30, 0.6);
+            --text-main: #e0e6ed;
+            --text-muted: #8b9bb4;
+            --sao-orange: #ffa500;
+        }
+
+        /* =========================================
+           RESET E BASE
+           ========================================= */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; line-height: 1.6; scroll-behavior: smooth; }
+        h1, h2, h3, .brand { font-family: 'Orbitron', sans-serif; }
+
+        /* =========================================
+           NAVEGAÇÃO
+           ========================================= */
+        header { position: fixed; top: 0; width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 5%; background: var(--surface-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0, 229, 255, 0.1); z-index: 1000; }
+        .brand { font-size: 1.8rem; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px var(--neon-blue); cursor: pointer; }
+        .brand span { color: var(--neon-blue); }
+        .nav-links { display: flex; gap: 40px; list-style: none; align-items: center; }
+        .nav-links a { color: var(--text-main); text-decoration: none; font-size: 1.1rem; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; transition: all 0.3s ease; position: relative; cursor: pointer; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -5px; left: 0; width: 0%; height: 2px; background: var(--neon-blue); transition: 0.3s ease; box-shadow: 0 0 8px var(--neon-blue); }
+        .nav-links a:hover { color: var(--neon-blue); text-shadow: 0 0 8px var(--neon-blue-glow); }
+        .nav-links a:hover::after { width: 100%; }
+        
+        .btn-nav-inventory { background: rgba(0, 229, 255, 0.1); border: 1px solid var(--neon-blue); padding: 5px 15px; border-radius: 4px; color: var(--neon-blue) !important; text-shadow: none !important; }
+        .btn-nav-inventory:hover { background: var(--neon-blue); color: var(--bg-dark) !important; box-shadow: 0 0 15px var(--neon-blue); }
+        .btn-nav-inventory::after { display: none; }
+
+        /* =========================================
+           SEÇÃO HERO (Fundo Épico)
+           ========================================= */
+        .hero { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(to bottom, rgba(5, 9, 20, 0.7), var(--bg-dark)), url('img/fundo-aincrad.jpg') center/cover fixed; padding: 0 20px; position: relative; }
+        .hero h1 { font-size: 5rem; font-weight: 900; margin-bottom: 10px; letter-spacing: 8px; text-transform: uppercase; animation: pulse-glow 3s infinite alternate; }
+        .hero p { font-size: 1.5rem; color: var(--text-muted); max-width: 700px; margin-bottom: 50px; }
+        .btn-link-start { padding: 18px 50px; font-size: 1.5rem; font-family: 'Orbitron', sans-serif; font-weight: 700; color: var(--bg-dark); background: var(--neon-blue); border: none; border-radius: 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 3px; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow: 0 0 20px var(--neon-blue-glow), inset 0 0 0 2px transparent; }
+        .btn-link-start:hover { transform: translateY(-3px); box-shadow: 0 10px 30px var(--neon-blue-glow), inset 0 0 0 2px #fff; color: #fff; }
+        @keyframes pulse-glow { 0% { text-shadow: 0 0 10px #fff, 0 0 20px var(--neon-blue); } 100% { text-shadow: 0 0 20px #fff, 0 0 40px var(--neon-blue), 0 0 60px var(--neon-blue); } }
+
+        .section-padding { padding: 100px 5%; position: relative; }
+        .section-title { font-size: 3rem; text-align: center; margin-bottom: 50px; color: #fff; text-shadow: 0 0 15px var(--neon-blue-glow); letter-spacing: 4px; text-transform: uppercase; }
+
+        /* =========================================
+           O MENU CUSTOMIZADO DO SAO
+           ========================================= */
+        #sao-context-menu {
+            position: absolute; z-index: 10000; display: flex; flex-direction: column; gap: 5px;
+            background: rgba(20, 25, 40, 0.85); backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 0 15px rgba(255,255,255,0.05); width: 220px;
+            opacity: 0; transform: scale(0.9); transform-origin: top left; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        #sao-context-menu.active { opacity: 1; transform: scale(1); pointer-events: auto; }
+        .sao-menu-item { display: flex; align-items: center; gap: 15px; padding: 12px 15px; color: #fff; font-family: 'Rajdhani', sans-serif; font-size: 1.1rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; border-radius: 4px; border-left: 3px solid transparent; transition: background 0.2s, padding-left 0.2s, border-color 0.2s; }
+        .sao-menu-item:hover { background: rgba(255, 165, 0, 0.2); border-left: 3px solid var(--sao-orange); padding-left: 20px; text-shadow: 0 0 8px var(--sao-orange); color: var(--sao-orange); }
+        .sao-menu-item .icon { font-size: 1.3rem; }
+        #menu-logout { margin-top: 10px; border-top: 1px solid rgba(255,0,60,0.3); }
+        #menu-logout:hover { background: rgba(255, 0, 60, 0.2); border-left: 3px solid var(--danger-red); text-shadow: 0 0 8px var(--danger-red); color: var(--danger-red); }
+
+        /* =========================================
+           INVENTÁRIO INTERATIVO (Drag and Drop)
+           ========================================= */
+        #inventory-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(5, 9, 20, 0.85); backdrop-filter: blur(8px); z-index: 2000; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+        .inventory-container { background: rgba(10, 15, 30, 0.9); border: 1px solid var(--neon-blue); border-radius: 8px; padding: 30px; box-shadow: 0 0 40px rgba(0, 229, 255, 0.2), inset 0 0 20px rgba(0, 229, 255, 0.05); width: 100%; max-width: 500px; }
+        .inventory-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0, 229, 255, 0.3); padding-bottom: 15px; margin-bottom: 25px; }
+        .inventory-header h3 { color: var(--neon-blue); font-size: 1.8rem; letter-spacing: 2px; }
+        .btn-close-inv { background: transparent; border: none; color: var(--danger-red); font-size: 1.5rem; cursor: pointer; transition: 0.2s; font-family: 'Orbitron', sans-serif; font-weight: bold; }
+        .btn-close-inv:hover { text-shadow: 0 0 10px var(--danger-red); transform: scale(1.1); }
+        .inventory-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+        .inv-slot { aspect-ratio: 1 / 1; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; display: flex; justify-content: center; align-items: center; transition: all 0.2s; position: relative; }
+        .inv-slot.drag-over { background: rgba(0, 229, 255, 0.2); border-color: var(--neon-blue); box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.5); }
+        .inv-item { width: 80%; height: 80%; border-radius: 4px; cursor: grab; display: flex; justify-content: center; align-items: center; font-size: 1.5rem; user-select: none; transition: transform 0.2s; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        .inv-item:active { cursor: grabbing; transform: scale(0.9); }
+        .item-potion { background: linear-gradient(135deg, #ff3366, #ff003c); border: 1px solid #ff99a8; text-shadow: 0 0 5px #fff; }
+        .item-crystal { background: linear-gradient(135deg, #00e5ff, #0055ff); border: 1px solid #ccffff; text-shadow: 0 0 5px #fff; }
+        .item-sword { background: linear-gradient(135deg, #a0aec0, #4a5568); border: 1px solid #e2e8f0; text-shadow: 0 0 5px #fff; }
+        .is-dragging { opacity: 0.4; }
+
+        /* =========================================
+           TOOLTIP (Caixa Flutuante de Status)
+           ========================================= */
+        #sao-tooltip { position: fixed; background: rgba(5, 9, 20, 0.95); border: 1px solid var(--neon-blue); color: #fff; padding: 12px 18px; border-radius: 4px; pointer-events: none; opacity: 0; z-index: 3000; box-shadow: 0 0 20px rgba(0, 229, 255, 0.15), inset 0 0 10px rgba(0, 229, 255, 0.05); font-family: 'Rajdhani', sans-serif; min-width: 200px; transition: opacity 0.2s ease; }
+        #sao-tooltip h4 { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; margin-bottom: 5px; letter-spacing: 1px; }
+        .color-healing { color: #ff3366; } .color-magic { color: var(--neon-blue); } .color-physical { color: #e2e8f0; }
+        #sao-tooltip .type-badge { display: inline-block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; background: rgba(255, 255, 255, 0.1); padding: 2px 6px; border-radius: 3px; margin-bottom: 10px; }
+        #sao-tooltip .stats { font-size: 1rem; color: var(--text-main); border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; }
+
+        /* =========================================
+           LEADERBOARD (Frontlines)
+           ========================================= */
+        .leaderboard-section { background-color: var(--bg-dark); display: flex; flex-direction: column; align-items: center; }
+        .table-container { width: 100%; max-width: 1000px; background: var(--surface-glass); border: 1px solid rgba(0, 229, 255, 0.2); border-radius: 8px; padding: 20px; backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); overflow-x: auto; }
+        .sao-table { width: 100%; border-collapse: collapse; text-align: left; }
+        .sao-table th { font-family: 'Orbitron', sans-serif; color: var(--neon-blue); text-transform: uppercase; letter-spacing: 2px; padding: 15px; border-bottom: 2px solid rgba(0, 229, 255, 0.3); }
+        .sao-table td { padding: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 1.1rem; transition: all 0.2s ease; }
+        .sao-table tbody tr { transition: background 0.3s ease, transform 0.2s ease; }
+        .sao-table tbody tr:hover { background: rgba(0, 229, 255, 0.05); transform: scale(1.01); box-shadow: inset 4px 0 0 var(--neon-blue); }
+        .rank-1 td { color: var(--gold-rank); font-weight: bold; text-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
+        .rank-1 .rank-badge { background: var(--gold-rank); color: var(--bg-dark); box-shadow: 0 0 10px var(--gold-rank); }
+        .rank-badge { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); font-family: 'Orbitron', sans-serif; font-weight: bold; }
+        .loading-data { text-align: center; color: var(--neon-blue); font-family: 'Orbitron', sans-serif; padding: 40px; animation: pulse-status 1.5s infinite; letter-spacing: 2px; }
+
+        /* =========================================
+           SEÇÃO DE JOGADORES (Grades de Habilidades)
+           ========================================= */
+        .players-section { background-color: var(--bg-dark); position: relative; min-height: 100vh; }
+        .rpg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; max-width: 1200px; margin: 0 auto; }
+        .player-card { background: var(--surface-glass); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px; padding: 30px; backdrop-filter: blur(10px); transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative; overflow: hidden; }
+        .player-card:hover { transform: translateY(-5px); }
+        .kirito-theme:hover { box-shadow: 0 0 25px rgba(0, 229, 255, 0.2); border-color: rgba(0, 229, 255, 0.5); }
+        .asuna-theme:hover { box-shadow: 0 0 25px rgba(255, 51, 102, 0.2); border-color: rgba(255, 51, 102, 0.5); }
+        .card-header { border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 15px; margin-bottom: 20px; }
+        .card-header h3 { font-size: 2.5rem; margin-bottom: 5px; }
+        .kirito-theme h3 { color: var(--neon-blue); } .asuna-theme h3 { color: #ff3366; }
+        .title-badge { display: inline-block; padding: 4px 10px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; }
+        .player-info { margin-bottom: 30px; } .player-info p { margin-bottom: 8px; color: var(--text-muted); } .player-info strong { color: var(--text-main); }
+        .stat-row { margin-bottom: 15px; } .stat-row span { display: block; margin-bottom: 5px; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; letter-spacing: 1px; }
+        .stat-bar { width: 100%; height: 10px; background: rgba(0, 0, 0, 0.5); border-radius: 5px; overflow: hidden; box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8); }
+        .stat-fill { height: 100%; border-radius: 5px; transform: scaleX(0); transform-origin: left; }
+        .stat-fill.animate { animation: fillBar 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        .kirito-theme .stat-fill { background: linear-gradient(90deg, #0055ff, var(--neon-blue)); } .asuna-theme .stat-fill { background: linear-gradient(90deg, #ff003c, #ff3366); }
+        @keyframes fillBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+        /* =========================================
+           SEÇÃO LAUGHING COFFIN (Red Zone)
+           ========================================= */
+        .pk-section { padding: 80px 5%; background: radial-gradient(circle at center, var(--danger-dark) 0%, var(--bg-dark) 80%); border-top: 1px solid var(--danger-red); border-bottom: 1px solid var(--danger-red); position: relative; box-shadow: inset 0 0 80px rgba(255, 0, 60, 0.15); }
+        .warning-banner { background: var(--danger-red); color: #fff; text-align: center; padding: 12px; font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 900; letter-spacing: 8px; text-transform: uppercase; animation: warning-pulse 2s infinite; margin: -80px -5% 60px -5%; box-shadow: 0 0 20px var(--danger-red); }
+        @keyframes warning-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .title-danger { color: var(--danger-red); text-shadow: 0 0 15px rgba(255, 0, 60, 0.6); }
+        .coffin-container { max-width: 900px; margin: 0 auto; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255, 0, 60, 0.3); border-radius: 8px; padding: 40px; backdrop-filter: blur(5px); transition: box-shadow 0.3s ease; text-align: center; }
+        .coffin-container:hover { box-shadow: 0 0 40px rgba(255, 0, 60, 0.2); border-color: rgba(255, 0, 60, 0.6); }
+        .coffin-content p { font-size: 1.1rem; color: #ff99a8; text-align: left; margin-bottom: 20px; }
+        .danger-stats { list-style: none; margin-top: 15px; background: rgba(255, 0, 60, 0.05); padding: 20px; border-radius: 4px; border-left: 4px solid var(--danger-red); text-align: left; margin-bottom: 30px; }
+        .danger-stats li { margin-bottom: 10px; font-size: 1.1rem; } .danger-stats li strong { color: var(--danger-red); font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        .btn-ambush { padding: 15px 40px; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; font-weight: bold; color: var(--danger-red); background: transparent; border: 2px solid var(--danger-red); border-radius: 4px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease; }
+        .btn-ambush:hover { background: var(--danger-red); color: #fff; box-shadow: 0 0 20px var(--danger-red); }
+
+        /* =========================================
+           MODAIS E OVERLAYS
+           ========================================= */
+        #nervegear-overlay, #pk-overlay { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 9999; justify-content: center; align-items: center; flex-direction: column; }
+        #nervegear-overlay { background: #fff; animation: flash-in 0.2s ease-out; }
+        #pk-overlay { background: rgba(20, 0, 0, 0.95); box-shadow: inset 0 0 150px var(--danger-red); }
+        #system-message { font-family: 'Orbitron', sans-serif; font-size: 4rem; color: var(--bg-dark); letter-spacing: 15px; text-transform: uppercase; text-align: center; }
+        #pk-message { font-family: 'Orbitron', sans-serif; font-size: 5rem; color: var(--danger-red); letter-spacing: 10px; text-transform: uppercase; text-align: center; text-shadow: 0 0 30px var(--danger-red); }
+        @keyframes flash-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes glitch { 0% { transform: translate(0) } 20% { transform: translate(-5px, 5px) } 40% { transform: translate(-5px, -5px) } 60% { transform: translate(5px, 5px) } 80% { transform: translate(5px, -5px) } 100% { transform: translate(0) } }
+        .glitch-effect { color: var(--danger-red) !important; animation: glitch 0.3s infinite; text-shadow: 3px 0 0 #000, -3px 0 0 #fff !important; }
+        .rapid-glitch { animation: glitch 0.1s infinite !important; }
+    </style>
+</head>
+<body>
+
+    <div id="sao-context-menu">
+        <div class="sao-menu-item" onclick="handleMenuClick('Equipamento')">
+            <span class="icon">🛡️</span> Equipamento
+        </div>
+        <div class="sao-menu-item" onclick="handleMenuClick('Mensagens')">
+            <span class="icon">✉️</span> Mensagens
+        </div>
+        <div class="sao-menu-item" onclick="handleMenuClick('Guilda')">
+            <span class="icon">👥</span> Guilda
+        </div>
+        <div class="sao-menu-item" onclick="handleMenuClick('Configurações')">
+            <span class="icon">⚙️</span> Definições
+        </div>
+        <div class="sao-menu-item" id="menu-logout" onclick="handleMenuClick('Logout')">
+            <span class="icon" style="color: var(--danger-red);">⏻</span> Logout
+        </div>
+    </div>
+
+    <header>
+        <div class="brand">SAO<span>_</span>OS</div>
+        <ul class="nav-links">
+            <li><a href="#frontlines">Frontlines</a></li>
+            <li><a href="#skills">Habilidades</a></li>
+            <li><a href="#pk-zone" style="color: var(--danger-red);">Red Zone</a></li>
+            <li><a class="btn-nav-inventory" onclick="toggleInventory()">Inventário</a></li>
+        </ul>
+    </header>
+
+    <div id="inventory-modal">
+        <div class="inventory-container">
+            <div class="inventory-header">
+                <h3>SISTEMA DE ITENS</h3>
+                <button class="btn-close-inv" onclick="toggleInventory()">X</button>
+            </div>
+            
+            <div class="inventory-grid" id="inv-grid">
+                <div class="inv-slot"><div class="inv-item item-potion" draggable="true" id="item1" data-name="Poção de Cura Média" data-type="Consumável" data-color="color-healing" data-stats="Restitui 600 HP imediatamente.">🩸</div></div>
+                <div class="inv-slot"><div class="inv-item item-potion" draggable="true" id="item2" data-name="Poção de Cura Menor" data-type="Consumável" data-color="color-healing" data-stats="Restitui 250 HP imediatamente.">🩸</div></div>
+                <div class="inv-slot"><div class="inv-item item-crystal" draggable="true" id="item3" data-name="Cristal de Teleporte" data-type="Artefato Mágico" data-color="color-magic" data-stats="Transporta o usuário para a última cidade visitada.">💎</div></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                
+                <div class="inv-slot"><div class="inv-item item-sword" draggable="true" id="item4" data-name="Anneal Blade" data-type="Arma de Uma Mão" data-color="color-physical" data-stats="Ataque: +120<br>Durabilidade: 450/450">⚔️</div></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+                <div class="inv-slot"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sao-tooltip"></div>
+
+    <section class="hero" id="inicio">
+        <h1>Sword Art Online</h1>
+        <p>A fronteira entre o mundo real e o virtual desapareceu. O verdadeiro jogo da morte está prestes a começar.</p>
+        <button class="btn-link-start" onclick="initiateLinkStart()">Link Start</button>
+    </section>
+
+    <section class="section-padding leaderboard-section" id="frontlines">
+        <h2 class="section-title">Frontlines (Top Players)</h2>
+        
+        <div class="table-container">
+            <table class="sao-table">
+                <thead><tr><th>Rank</th><th>Jogador</th><th>Guilda</th><th>Nível</th><th>DPS Est.</th></tr></thead>
+                <tbody id="leaderboard-body"><tr><td colspan="5"><div class="loading-data">Buscando dados no servidor de Aincrad...</div></td></tr></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-padding players-section" id="skills">
+        <h2 class="section-title">Status dos Jogadores</h2>
+        
+        <div class="rpg-grid">
+            <div class="player-card kirito-theme">
+                <div class="card-header"><h3>Kirito</h3><span class="title-badge">The Black Swordsman</span></div>
+                <div class="player-info"><p><strong>Guilda:</strong> Solo Player</p><p><strong>Arma:</strong> Elucidator & Dark Repulser</p><p><strong>Skill Única:</strong> Dual Blades</p></div>
+                <div class="stats-container">
+                    <div class="stat-row"><span>STR (Força)</span><div class="stat-bar"><div class="stat-fill" style="width: 95%;"></div></div></div>
+                    <div class="stat-row"><span>AGI (Agilidade)</span><div class="stat-bar"><div class="stat-fill" style="width: 90%;"></div></div></div>
+                    <div class="stat-row"><span>VIT (Vitalidade)</span><div class="stat-bar"><div class="stat-fill" style="width: 85%;"></div></div></div>
+                </div>
+            </div>
+
+            <div class="player-card asuna-theme">
+                <div class="card-header"><h3>Asuna</h3><span class="title-badge">The Flash</span></div>
+                <div class="player-info"><p><strong>Guilda:</strong> Knights of the Blood</p><p><strong>Arma:</strong> Lambent Light</p><p><strong>Especialidade:</strong> Rapier Speed</p></div>
+                <div class="stats-container">
+                    <div class="stat-row"><span>STR (Força)</span><div class="stat-bar"><div class="stat-fill" style="width: 80%;"></div></div></div>
+                    <div class="stat-row"><span>AGI (Agilidade)</span><div class="stat-bar"><div class="stat-fill" style="width: 98%;"></div></div></div>
+                    <div class="stat-row"><span>VIT (Vitalidade)</span><div class="stat-bar"><div class="stat-fill" style="width: 75%;"></div></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding pk-section" id="pk-zone">
+        <div class="warning-banner">⚠️ ALERTA DE SISTEMA: ZONA DE PLAYER KILLERS DETECTADA ⚠️</div>
+        <h2 class="section-title title-danger glitch-effect" style="animation-duration: 2s;">Laughing Coffin</h2>
+        <div class="coffin-container">
+            <div class="coffin-content">
+                <p>O conceito de "zona segura" não significa nada para eles. A Laughing Coffin transformou o jogo da morte em um esporte sádico.</p>
+                <ul class="danger-stats">
+                    <li><strong>Líder:</strong> PoH (Prince of Hell)</li>
+                    <li><strong>Símbolo:</strong> Um caixão sorridente</li>
+                    <li><strong>Nível de Ameaça:</strong> <span style="color: var(--danger-red); font-weight: bold;">EXTREMO</span></li>
+                </ul>
+                <button class="btn-ambush" onclick="triggerAmbush()">Investigar Área</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="nervegear-overlay"><div id="system-message">Iniciando Imersão...</div></div>
+    <div id="pk-overlay"><div id="pk-message" class="rapid-glitch">ALERTA DE EMBOSCADA</div></div>
+
+    <script>
+        // =========================================
+        // 1. LÓGICA DO MENU CONTEXTUAL (Direito / Swipe)
+        // =========================================
+        const saoMenu = document.getElementById('sao-context-menu');
+        const menuOpenSound = new Audio('https://www.soundjay.com/buttons/sounds/button-10.mp3');
+        menuOpenSound.volume = 0.3;
+
+        // Abrir no Computador (Botão Direito)
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault(); // Impede o menu feio do Chrome de abrir
+            
+            let x = e.pageX;
+            let y = e.pageY;
+
+            // Evita que o menu corte na borda da tela
+            if (x + 220 > window.innerWidth) x = window.innerWidth - 230;
+            if (y + 250 > window.innerHeight) y = window.innerHeight - 260;
+
+            saoMenu.style.left = `${x}px`;
+            saoMenu.style.top = `${y}px`;
+            saoMenu.style.transform = 'scale(1)'; // Reseta caso venha do mobile
+            
+            saoMenu.classList.add('active');
+            menuOpenSound.currentTime = 0;
+            menuOpenSound.play().catch(err => {});
+        });
+
+        // Fechar ao clicar fora
+        document.addEventListener('click', (e) => {
+            if (!saoMenu.contains(e.target)) {
+                saoMenu.classList.remove('active');
+            }
+        });
+
+        // Abrir no Celular (Deslizar 2 dedos para baixo... ou apenas 1 toque longo/swipe)
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndY = e.changedTouches[0].screenY;
+            
+            // Se deslizou mais de 100px para baixo
+            if (touchEndY - touchStartY > 100) {
+                // Posiciona no centro da tela em aparelhos móveis
+                saoMenu.style.left = '50%';
+                saoMenu.style.top = '150px';
+                saoMenu.style.transform = 'scale(1) translateX(-50%)'; 
+                
+                saoMenu.classList.add('active');
+                menuOpenSound.currentTime = 0;
+                menuOpenSound.play().catch(err => {});
+            }
+        }, { passive: true });
+
+        // Clicar nos botões do menu
+        function handleMenuClick(action) {
+            clickSound.currentTime = 0;
+            clickSound.play().catch(e => {});
+
+            if (action === 'Logout') {
+                // O EASTER EGG DE SAO!
+                const pkOverlay = document.getElementById('pk-overlay'); 
+                const pkMessage = document.getElementById('pk-message');
+                
+                pkOverlay.style.display = 'flex'; 
+                pkMessage.innerHTML = 'ERRO DE SISTEMA:<br>BOTÃO DESABILITADO'; 
+                pkMessage.classList.add('glitch-effect');
+                
+                setTimeout(() => { 
+                    pkOverlay.style.display = 'none'; 
+                    pkMessage.classList.remove('glitch-effect'); 
+                }, 2500);
+            } else if (action === 'Equipamento') {
+                toggleInventory(); // Reaproveita a função que abre o modal de itens!
+            } else {
+                console.log(`Função ${action} ainda não implementada no sistema.`);
+            }
+            
+            saoMenu.classList.remove('active');
+        }
+
+
+        // =========================================
+        // RESTANTE DOS SCRIPTS (Inventário, Leaderboard, etc)
+        // =========================================
+        function initTooltips() {
+            const items = document.querySelectorAll('.inv-item');
+            const tooltip = document.getElementById('sao-tooltip');
+            items.forEach(item => {
+                item.addEventListener('mouseenter', (e) => {
+                    const name = e.target.getAttribute('data-name');
+                    const type = e.target.getAttribute('data-type');
+                    const stats = e.target.getAttribute('data-stats');
+                    const colorClass = e.target.getAttribute('data-color');
+                    tooltip.innerHTML = `<h4 class="${colorClass}">${name}</h4><span class="type-badge">${type}</span><div class="stats">${stats}</div>`;
+                    tooltip.style.opacity = '1';
+                });
+                item.addEventListener('mousemove', (e) => {
+                    tooltip.style.left = (e.clientX + 15) + 'px';
+                    tooltip.style.top = (e.clientY + 15) + 'px';
+                });
+                item.addEventListener('mouseleave', () => { tooltip.style.opacity = '0'; });
+                item.addEventListener('mousedown', () => { tooltip.style.opacity = '0'; });
+            });
+        }
+
+        function toggleInventory() {
+            const modal = document.getElementById('inventory-modal');
+            if (modal.style.display === 'flex') {
+                modal.style.opacity = '0'; setTimeout(() => modal.style.display = 'none', 300);
+            } else {
+                modal.style.display = 'flex'; setTimeout(() => modal.style.opacity = '1', 10);
+            }
+        }
+
+        function initDragAndDrop() {
+            const items = document.querySelectorAll('.inv-item');
+            const slots = document.querySelectorAll('.inv-slot');
+            items.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', e.target.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    setTimeout(() => e.target.classList.add('is-dragging'), 0);
+                });
+                item.addEventListener('dragend', (e) => { e.target.classList.remove('is-dragging'); });
+            });
+            slots.forEach(slot => {
+                slot.addEventListener('dragover', (e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; slot.classList.add('drag-over'); });
+                slot.addEventListener('dragleave', (e) => { slot.classList.remove('drag-over'); });
+                slot.addEventListener('drop', (e) => {
+                    e.preventDefault(); slot.classList.remove('drag-over');
+                    const draggedItemId = e.dataTransfer.getData('text/plain');
+                    const draggedItem = document.getElementById(draggedItemId);
+                    if (!slot.querySelector('.inv-item')) { slot.appendChild(draggedItem); }
+                });
+            });
+        }
+
+        function fetchLeaderboardData() {
+            const apiResponse = [
+                { rank: 1, name: "Heathcliff", guild: "KoB", level: 95, dps: "Restrito" },
+                { rank: 2, name: "Kirito", guild: "Solo Player", level: 93, dps: "4,850" },
+                { rank: 3, name: "Asuna", guild: "KoB", level: 92, dps: "4,210" },
+                { rank: 4, name: "Klein", guild: "Fuurinkazan", level: 88, dps: "3,100" }
+            ];
+            const tbody = document.getElementById('leaderboard-body');
+            setTimeout(() => {
+                tbody.innerHTML = '';
+                apiResponse.forEach(player => {
+                    const tr = document.createElement('tr');
+                    if(player.rank === 1) tr.classList.add('rank-1');
+                    tr.innerHTML = `<td><span class="rank-badge">${player.rank}</span></td><td><strong>${player.name}</strong></td><td>${player.guild}</td><td>Lvl. ${player.level}</td><td>${player.dps}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }, 1500);
+        }
+
+        // =========================================
+        // LINK START ATUALIZADO (Sem o glitch vermelho)
+        // =========================================
+        function initiateLinkStart() {
+            const overlay = document.getElementById('nervegear-overlay'); 
+            const message = document.getElementById('system-message');
+            
+            overlay.style.display = 'flex'; 
+            message.className = ''; 
+            message.style.color = '#050914'; 
+            message.innerHTML = 'Verificando Conexão...';
+            
+            setTimeout(() => { 
+                message.innerHTML = 'BEM-VINDO A AINCRAD'; 
+            }, 1500);
+            
+            setTimeout(() => { 
+                window.location.href = 'personagens.html'; 
+            }, 3500); // 3.5 segundos depois, vai direto para a página
+        }
+
+        function triggerAmbush() {
+            const pkOverlay = document.getElementById('pk-overlay'); 
+            const pkMessage = document.getElementById('pk-message');
+            pkOverlay.style.display = 'flex'; pkMessage.innerHTML = '⚠️ ALERTA DE EMBOSCADA ⚠️'; pkMessage.style.color = 'var(--danger-red)';
+            const audio = new Audio('https://www.soundjay.com/buttons/sounds/beep-07a.mp3'); audio.play().catch(e => console.log('Áudio bloqueado.'));
+            setTimeout(() => { pkMessage.innerHTML = 'FALHA CRÍTICA:<br>REDIRECIONANDO PARA RED ZONE'; pkMessage.style.color = '#fff'; pkOverlay.style.background = '#ff003c'; }, 1500);
+            setTimeout(() => { window.location.href = 'laughing-coffin.html'; }, 3500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchLeaderboardData();
+            initDragAndDrop();
+            initTooltips();
+
+            const statBars = document.querySelectorAll('.stat-fill');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('animate'); observer.unobserve(entry.target); } });
+            }, { threshold: 0.5 });
+            statBars.forEach(bar => observer.observe(bar));
+        });
+
+        const hoverSound = new Audio('https://www.soundjay.com/buttons/sounds/button-09.mp3'); hoverSound.volume = 0.15;
+        const clickSound = new Audio('https://www.soundjay.com/buttons/sounds/button-03.mp3'); clickSound.volume = 0.4;
+        
+        const interactiveElements = document.querySelectorAll('.nav-links a, .btn-link-start, .btn-ambush, .btn-close-inv, .btn-nav-inventory, .sao-menu-item');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => { hoverSound.currentTime = 0; hoverSound.play().catch(e => {}); });
+            if(!el.classList.contains('sao-menu-item')) {
+                el.addEventListener('click', () => { clickSound.currentTime = 0; clickSound.play().catch(e => {}); });
+            }
+        });
+    </script>
+</body>
+</html>
